@@ -289,6 +289,7 @@ impl Overlay {
                 "z" if modifiers.shift => self.redo(),
                 "z" => self.undo(),
                 "y" => self.redo(),
+                "q" => cx.quit(),
                 _ => return,
             }
             cx.notify();
@@ -313,6 +314,7 @@ impl Overlay {
             "r" => self.set_tool(Tool::Rect, cx),
             "t" => self.set_tool(Tool::Text, cx),
             "f" => self.toggle_fade(cx),
+            "c" => self.share(cx, |state| state.clear_epoch += 1),
             "?" | "f1" => self.toggle_panel(Panel::Help, cx),
             "/" if modifiers.shift => self.toggle_panel(Panel::Help, cx),
             _ => match key.parse::<usize>() {

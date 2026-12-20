@@ -36,7 +36,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum CliCommand {
-    /// Switch between drawing and letting the mouse through
+    /// Switch between drawing and letting the mouse through. Starts the app
+    /// if it is not running
     Toggle,
     /// Start drawing
     Draw,
@@ -80,15 +81,17 @@ fn main() {
             CliCommand::Clear => ipc::Command::Clear,
             CliCommand::Quit => ipc::Command::Quit,
         };
-        if ipc::send(command).is_err() {
+        if ipc::send(command).is_ok() {
+            return;
+        }
+        // `toggle` starts the app when it is not running, so that one key
+        // binding is enough.
+        if command != ipc::Command::Toggle {
             eprintln!("pekpinne is not running. Start it with `pekpinne`.");
             std::process::exit(1);
         }
-        return;
-    }
-
-    // Launching it again while it runs just brings it into drawing mode.
-    if ipc::send(ipc::Command::Draw).is_ok() {
+    } else if ipc::send(ipc::Command::Draw).is_ok() {
+        // Launching it again while it runs just brings it into drawing mode.
         return;
     }
     let commands = match ipc::listen() {

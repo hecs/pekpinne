@@ -336,7 +336,7 @@ impl Overlay {
                     |this, _| this.redo(),
                 ),
                 self.icon_button(
-                    Button::new("icons/clear.svg", "Clear everything"),
+                    Button::new("icons/clear.svg", "Clear everything").key("C"),
                     theme,
                     cx,
                     |this, cx| this.share(cx, |state| state.clear_epoch += 1),
@@ -356,9 +356,12 @@ impl Overlay {
                     cx,
                     |this, cx| this.toggle_panel(Panel::Help, cx),
                 ),
-                self.icon_button(Button::new("icons/quit.svg", "Quit"), theme, cx, |_, cx| {
-                    cx.quit()
-                }),
+                self.icon_button(
+                    Button::new("icons/quit.svg", "Quit").key("Ctrl+Q"),
+                    theme,
+                    cx,
+                    |_, cx| cx.quit(),
+                ),
             ]))
     }
 }

@@ -7,7 +7,7 @@ use crate::config::PALETTE_SIZE;
 use crate::shape::Pt;
 use crate::theme::Theme;
 
-pub(super) const HELP_SIZE: Pt = Pt { x: 360.0, y: 400.0 };
+pub(super) const HELP_SIZE: Pt = Pt { x: 360.0, y: 504.0 };
 pub(super) const SETTINGS_SIZE: Pt = Pt { x: 520.0, y: 320.0 };
 
 const LINE_WIDTHS: [f32; 5] = [2.0, 4.0, 6.0, 8.0, 12.0];
@@ -36,10 +36,12 @@ const HELP: &[(&str, &str)] = &[
     ("1 – 6", "Colour"),
     ("F", "Fading ink on or off"),
     ("Delete", "Delete selected figure"),
+    ("C", "Clear everything"),
     ("Ctrl+Z", "Undo"),
     ("Ctrl+Shift+Z", "Redo"),
     ("Esc", "Deselect, then let the mouse through"),
     ("?", "Show or hide this help"),
+    ("Ctrl+Q", "Quit"),
 ];
 
 /// The shared look of the toolbox and the panels: a floating column.
