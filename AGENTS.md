@@ -61,6 +61,8 @@ checked with `google-chrome --headless=new --screenshot=<png> <file url>`.
 ## Layout
 
 - `src/main.rs`: CLI (clap) and start-up. Single instance through the socket.
+- `src/install.rs`: the `install` and `uninstall` commands (binary, launcher
+  entry, icon).
 - `src/ipc.rs`: Unix socket in `$XDG_RUNTIME_DIR` behind the commands.
 - `src/shape.rs`: figures and geometry (hit testing, handles, fading).
 - `src/history.rs`: undo/redo snapshots.

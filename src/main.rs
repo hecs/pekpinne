@@ -6,6 +6,7 @@ compile_error!("Pekpinne runs on Linux with Wayland only. See README.markdown.")
 mod assets;
 mod config;
 mod history;
+mod install;
 mod ipc;
 mod overlay;
 mod shape;
@@ -45,13 +46,34 @@ enum CliCommand {
     Clear,
     /// Close the running instance
     Quit,
+    /// Copy this file to ~/.local/bin and add Pekpinne to the app launcher
+    Install,
+    /// Remove what `install` added. Your settings are kept
+    Uninstall,
 }
 
 fn main() {
     let cli = Cli::parse();
 
+    let result = match cli.command {
+        Some(CliCommand::Install) => Some(install::install()),
+        Some(CliCommand::Uninstall) => Some(install::uninstall()),
+        _ => None,
+    };
+    if let Some(result) = result {
+        match result {
+            Ok(lines) => lines.iter().for_each(|line| println!("{line}")),
+            Err(error) => {
+                eprintln!("pekpinne: {error}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+
     if let Some(command) = cli.command {
         let command = match command {
+            CliCommand::Install | CliCommand::Uninstall => unreachable!("handled above"),
             CliCommand::Toggle => ipc::Command::Toggle,
             CliCommand::Draw => ipc::Command::Draw,
             CliCommand::Pass => ipc::Command::Pass,

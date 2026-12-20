@@ -39,16 +39,15 @@ Home page: <https://hecs.github.io/pekpinne/>
 
 ## Install
 
-Download the file for your computer from the
-[latest release](https://github.com/hecs/pekpinne/releases/latest), unpack it
-and copy `pekpinne` to a folder on your path:
+You do not need Rust. Download the file for your computer from the
+[latest release](https://github.com/hecs/pekpinne/releases/latest)
+(`x86_64` for most PCs), then run this in the folder you downloaded it to:
 
     tar xzf pekpinne-*-linux.tar.gz
-    cp pekpinne-*/pekpinne ~/.local/bin/
+    pekpinne-*/pekpinne install
 
-To get a launcher entry, copy `resources/pekpinne.desktop` from the unpacked
-folder to `~/.local/share/applications/` and `resources/pekpinne.svg` to
-`~/.local/share/icons/hicolor/scalable/apps/`.
+That copies the app to `~/.local/bin` and adds Pekpinne to your app launcher.
+You can delete the download afterwards. `pekpinne uninstall` removes it again.
 
 To build it yourself instead, you need stable [Rust](https://rustup.rs) and
 the Wayland and xkbcommon development packages. Then run

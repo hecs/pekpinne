@@ -49,6 +49,10 @@ marked *(unconfirmed)* have not been seen working at all.
   control the running instance; starting `pekpinne` again switches to
   drawing. Binding `pekpinne toggle` in the desktop's keyboard settings is
   how the global shortcut works today.
+- **Install command.** `pekpinne install` copies the binary to `~/.local/bin`
+  and writes the launcher entry and icon, so installing a download needs no
+  Rust and no manual copying. `pekpinne uninstall` removes the three files
+  and keeps the settings. Tried in a scratch home folder only.
 - **Project.** README, CONTRIBUTING (with the release procedure), bug report
   template, GPL-3.0 licence, desktop entry, app icon and logo. GitHub Actions
   for CI and for release tarballs (x86_64 and aarch64) on a `v*` tag.
@@ -67,32 +71,27 @@ In rough priority order.
 
 1. **Check the unconfirmed items above.**
 2. **CI and release badges** in the README.
-3. **`pekpinne install` command** (see Maybe), if wanted: it
-   would shorten the install steps in the README to one line.
-4. **Shortcut presets.** A choice between a few sets: one inspired by
+3. **Shortcut presets.** A choice between a few sets: one inspired by
    Photoshop/Illustrator, and one that conflicts as little as possible with
    KDE Plasma and COSMIC. A conflict with a rarely used desktop shortcut is
    acceptable. Today there is one fixed set.
-5. **Register the global shortcut automatically on KDE** through the
+4. **Register the global shortcut automatically on KDE** through the
    GlobalShortcuts desktop portal (`ashpd` crate). COSMIC has no such portal
    and keeps using the bound command.
-6. **Import the system accent colour** into the palette. Same portal crate as
-   item 5, so do them together. A full theme palette is only readable on
+5. **Import the system accent colour** into the palette. Same portal crate as
+   item 4, so do them together. A full theme palette is only readable on
    COSMIC and was judged too complicated.
-7. **Tray icon**, after which the Quit button can leave the toolbox.
-8. **Demo recording** at the top of the README and on the home page. It
+6. **Tray icon**, after which the Quit button can leave the toolbox.
+7. **Demo recording** at the top of the README and on the home page. It
    has to be recorded by hand.
-9. **AppStream metainfo file.** Needs the GitHub address for its ID.
-10. **Test on KDE Plasma** and update the table in the README. Cinnamon 6.8
+8. **AppStream metainfo file.** Needs the GitHub address for its ID.
+9. **Test on KDE Plasma** and update the table in the README. Cinnamon 6.8
     is listed there as "should work" on third-party reports only.
-11. **Convert the logo lettering to outlines** once a font is chosen, so it
+10. **Convert the logo lettering to outlines** once a font is chosen, so it
     looks the same on every machine.
 
 ## Maybe
 
-- **`pekpinne install` command**: copies the binary to `~/.local/bin` and
-  writes the desktop entry and icon, so installing a download is one step.
-  Plain `std`, no crate needed.
 - **Publish to Flathub.** Depends on the metainfo file, and on whether the
   overlay and the `toggle` command work from inside the sandbox.
 - **Fedora COPR and the AUR.** If users ask for it.
