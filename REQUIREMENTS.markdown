@@ -52,7 +52,7 @@ marked *(unconfirmed)* have not been seen working at all.
 - **Install command.** `pekpinne install` copies the binary to `~/.local/bin`
   and writes the launcher entry and icon, so installing a download needs no
   Rust and no manual copying. `pekpinne uninstall` removes the three files
-  and keeps the settings. Tried in a scratch home folder only.
+  and keeps the settings.
 - **Project.** README, CONTRIBUTING (with the release procedure), bug report
   template, GPL-3.0 licence, desktop entry, app icon and logo. GitHub Actions
   for CI and for release tarballs (x86_64 and aarch64) on a `v*` tag.
