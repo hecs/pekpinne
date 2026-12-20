@@ -303,9 +303,54 @@ footer { padding: 28px 0 40px; text-align: center; color: var(--muted); font-siz
       animation-range: contain 0% contain 100%;
     }
     .step { position: absolute; inset: 0; margin: 0; }
-    .step:nth-child(1), .dots a:nth-child(1)::after { animation-name: show1; }
-    .step:nth-child(2), .dots a:nth-child(2)::after { animation-name: show2; }
-    .step:nth-child(3), .dots a:nth-child(3)::after { animation-name: show3; }
+    .dots a:nth-child(1)::after { animation-name: show1; }
+    .dots a:nth-child(2)::after { animation-name: show2; }
+    .dots a:nth-child(3)::after { animation-name: show3; }
+    .step:nth-child(1) { animation-name: show1, drift1; }
+    .step:nth-child(2) { animation-name: show2, drift2; }
+    .step:nth-child(3) { animation-name: show3, drift3; }
+
+    /* So that the page never feels stuck while the tour is pinned, things
+       keep moving with the scroll wheel: each step drifts slowly upwards,
+       the grid floor rushes towards you and the stars slide past. */
+    @keyframes drift1 { 0% { translate: 0 0; } 33%, 100% { translate: 0 -90px; } }
+    @keyframes drift2 { 0%, 31% { translate: 0 90px; } 66%, 100% { translate: 0 -90px; } }
+    @keyframes drift3 { 0%, 64% { translate: 0 90px; } 100% { translate: 0 0; } }
+    .stage::before, .stage::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      animation: linear both;
+      animation-timeline: --tour;
+      animation-range: contain 0% contain 100%;
+    }
+    .stage::before {
+      inset: auto -50% 0;
+      height: 320px;
+      background:
+        linear-gradient(var(--night), transparent 70%),
+        repeating-linear-gradient(90deg, #ff4fd866 0 2px, transparent 2px 60px),
+        repeating-linear-gradient(0deg, #22e5ff55 0 2px, transparent 2px 60px);
+      transform: perspective(380px) rotateX(62deg);
+      transform-origin: bottom;
+      animation-name: fly;
+    }
+    @keyframes fly { to { background-position: 0 0, 0 0, 0 1800px; } }
+    .stage::after {
+      inset: 0 -50% 150px;
+      background-image:
+        radial-gradient(1.6px 1.6px at 24px 36px, #fff, transparent),
+        radial-gradient(1.2px 1.2px at 96px 150px, var(--cyan), transparent),
+        radial-gradient(1.8px 1.8px at 170px 60px, #fff, transparent),
+        radial-gradient(1.2px 1.2px at 230px 210px, var(--pink), transparent),
+        radial-gradient(1.4px 1.4px at 300px 110px, #fff, transparent),
+        radial-gradient(1.1px 1.1px at 60px 260px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 340px 290px, var(--cyan), transparent);
+      background-size: 380px 330px;
+      opacity: 0.7;
+      animation-name: slide;
+    }
+    @keyframes slide { to { background-position: 0 -660px; } }
 
     @keyframes show1 { 0%, 28% { opacity: 1; visibility: visible; } 33%, 100% { opacity: 0; visibility: hidden; } }
     @keyframes show2 { 0%, 31% { opacity: 0; visibility: hidden; } 36%, 61% { opacity: 1; visibility: visible; } 66%, 100% { opacity: 0; visibility: hidden; } }
