@@ -48,8 +48,28 @@ p { margin: 0 0 16px; }
   background: radial-gradient(60% 50% at 50% 30%, #ff4fd833, #7c3aed1f 55%, transparent);
 }
 
+/* Stars above the horizon. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 300px;
+  z-index: -1;
+  background-image:
+    radial-gradient(1.6px 1.6px at 24px 36px, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 96px 150px, var(--cyan), transparent),
+    radial-gradient(1.8px 1.8px at 170px 60px, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 230px 210px, var(--pink), transparent),
+    radial-gradient(1.4px 1.4px at 300px 110px, #fff, transparent),
+    radial-gradient(1.1px 1.1px at 60px 260px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 340px 290px, var(--cyan), transparent);
+  background-size: 380px 330px;
+  opacity: 0.8;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes twinkle { to { opacity: 0.3; } }
+
 /* The floor: a flat grid, tipped backwards and scrolling towards you. */
-.hero::after {
+.hero::after, .sunset::after {
   content: "";
   position: absolute;
   inset: auto -50% 0;
@@ -170,7 +190,36 @@ code {
 .systems li:first-child { border-color: var(--cyan); box-shadow: 0 0 18px #22e5ff44; }
 .small { font-size: 15px; }
 
-footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-size: 15px; }
+/* A candy bar under each heading. */
+h2::after {
+  content: "";
+  display: block;
+  width: 84px;
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 2px;
+  background: var(--candy);
+  box-shadow: 0 0 14px #ff4fd8aa;
+  transform-origin: 0 0;
+}
+
+/* ---------- The sunset at the end of the page ---------- */
+.sunset { position: relative; height: 360px; margin-top: 110px; overflow: hidden; background: radial-gradient(440px 185px at 50% 190px, #ff4fd84d, transparent); }
+.sunset::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 150px);
+  bottom: 28px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: linear-gradient(var(--yellow), #ff8a5c 38%, var(--pink) 62%, var(--purple));
+  -webkit-mask: linear-gradient(#000 46%, transparent 46%), repeating-linear-gradient(#000 0 15px, transparent 15px 24px);
+  mask: linear-gradient(#000 46%, transparent 46%), repeating-linear-gradient(#000 0 15px, transparent 15px 24px);
+}
+.sunset::after { height: 250px; z-index: 1; }
+
+footer { padding: 28px 0 40px; text-align: center; color: var(--muted); font-size: 15px; }
 
 /* ---------- The tour: three real screenshots ---------- */
 .step { display: grid; gap: 20px; align-items: center; margin-top: 56px; }
@@ -186,29 +235,44 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
   margin-inline: auto;
   border-radius: 14px;
   box-shadow: 0 0 0 1px var(--line), 0 24px 70px #a855f766, 0 0 44px #22e5ff2e;
+  transition: box-shadow 0.3s;
 }
+.step img:hover { box-shadow: 0 0 0 2px var(--cyan), 0 24px 90px #ff4fd899, 0 0 70px #22e5ff66; }
 .dots, .mark, .progress { display: none; }
 @media (min-width: 760px) { .step { grid-template-columns: 5fr 7fr; gap: 48px; } }
 
-/* ---------- Scroll effects, in browsers that can ---------- */
+/* ---------- Scroll effects, in browsers that can ----------
+   The calm ones (fading, the tour, the progress line) are for everyone.
+   The ones that move or turn things are skipped for people who have asked
+   their system for less motion. */
 @supports (animation-timeline: view()) {
+  /* How far down the page you are. */
+  .progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 4px;
+    z-index: 9;
+    background: var(--candy);
+    box-shadow: 0 0 14px #ff4fd8;
+    transform-origin: 0 0;
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow { from { transform: scaleX(0); } }
+
+  /* Sections fade in, and the bar under a heading grows. */
+  section > :not(.cards, .steps) { animation: fade linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  @keyframes fade { from { opacity: 0; } }
+  h2::after { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
+  .card {
+    animation: sweep 10s linear infinite, fade linear both;
+    animation-timeline: auto, view();
+    animation-range: normal, entry 0% entry 70%;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
-
-    /* How far down the page you are. */
-    .progress {
-      display: block;
-      position: fixed;
-      inset: 0 0 auto;
-      height: 4px;
-      z-index: 9;
-      background: var(--candy);
-      box-shadow: 0 0 14px #ff4fd8;
-      transform-origin: 0 0;
-      animation: grow linear both;
-      animation-timeline: scroll(root);
-    }
-    @keyframes grow { from { transform: scaleX(0); } }
 
     /* The screenshot lies tipped back and stands up as it scrolls in. */
     .demo {
@@ -218,21 +282,19 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
     }
     @keyframes stand { from { transform: perspective(1100px) rotateX(34deg) scale(0.82); opacity: 0.5; } }
 
-    /* Sections slide in. The cards only fade: moving them would break
+    /* Sections also slide. The cards only fade: moving them would break
        their window-fixed band of light. */
-    section > :not(.cards, .steps) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    section > :not(.cards, .steps) { animation-name: rise; }
     @keyframes rise { from { opacity: 0; transform: translateY(36px); } }
-    .card {
-      animation: sweep 10s linear infinite, fade linear both;
-      animation-timeline: auto, view();
-      animation-range: normal, entry 0% entry 70%;
-    }
-    @keyframes fade { from { opacity: 0; } }
+
+    /* The sun comes up as you reach the end. */
+    .sunset::before { animation: sunrise linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    @keyframes sunrise { from { transform: translateY(170px); } }
   }
 
   /* The tour stays on screen while you scroll, and scrolling swaps the
      screenshot. On a small window it is three plain steps instead. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 760px) and (min-height: 560px) {
+  @media (min-width: 760px) and (min-height: 560px) {
     .steps { position: relative; height: 400vh; view-timeline: --tour block; }
     .stage { position: sticky; top: 0; height: 100vh; }
     .step, .step img, .dots a::after {
@@ -244,16 +306,10 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
     .step:nth-child(1), .dots a:nth-child(1)::after { animation-name: show1; }
     .step:nth-child(2), .dots a:nth-child(2)::after { animation-name: show2; }
     .step:nth-child(3), .dots a:nth-child(3)::after { animation-name: show3; }
-    .step:nth-child(1) img { animation-name: turn1; }
-    .step:nth-child(2) img { animation-name: turn2; }
-    .step:nth-child(3) img { animation-name: turn3; }
 
     @keyframes show1 { 0%, 28% { opacity: 1; visibility: visible; } 33%, 100% { opacity: 0; visibility: hidden; } }
     @keyframes show2 { 0%, 31% { opacity: 0; visibility: hidden; } 36%, 61% { opacity: 1; visibility: visible; } 66%, 100% { opacity: 0; visibility: hidden; } }
     @keyframes show3 { 0%, 64% { opacity: 0; visibility: hidden; } 69%, 100% { opacity: 1; visibility: visible; } }
-    @keyframes turn1 { 0%, 24% { transform: none; } 33%, 100% { transform: perspective(900px) translateY(-60px) rotateY(26deg) scale(0.9); } }
-    @keyframes turn2 { 0%, 31% { transform: perspective(900px) translateY(60px) rotateY(-26deg) scale(0.9); } 40%, 57% { transform: none; } 66%, 100% { transform: perspective(900px) translateY(-60px) rotateY(26deg) scale(0.9); } }
-    @keyframes turn3 { 0%, 64% { transform: perspective(900px) translateY(60px) rotateY(-26deg) scale(0.9); } 73%, 100% { transform: none; } }
 
     /* Links to the middle of each step. */
     .mark { display: block; position: absolute; }
@@ -264,10 +320,23 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
     .dots a { position: relative; width: 44px; height: 8px; border-radius: 4px; background: #ffffff2e; }
     .dots a::after { content: ""; position: absolute; inset: 0; border-radius: 4px; background: var(--candy); box-shadow: 0 0 12px #ff4fd8; }
   }
+
+  /* The screenshots turn in and out as they swap. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 760px) and (min-height: 560px) {
+    .step:nth-child(1) img { animation-name: turn1; }
+    .step:nth-child(2) img { animation-name: turn2; }
+    .step:nth-child(3) img { animation-name: turn3; }
+    @keyframes turn1 { 0%, 24% { transform: none; } 33%, 100% { transform: perspective(900px) translateY(-60px) rotateY(26deg) scale(0.9); } }
+    @keyframes turn2 { 0%, 31% { transform: perspective(900px) translateY(60px) rotateY(-26deg) scale(0.9); } 40%, 57% { transform: none; } 66%, 100% { transform: perspective(900px) translateY(-60px) rotateY(26deg) scale(0.9); } }
+    @keyframes turn3 { 0%, 64% { transform: perspective(900px) translateY(60px) rotateY(-26deg) scale(0.9); } 73%, 100% { transform: none; } }
+  }
 }
 
+/* Less motion: the looping animations stand still. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hero::before, .hero::after, .sunset::after, h1, .demo { animation-play-state: paused; }
+  .card { animation-play-state: paused, running; }
+  .button { transition: none; }
 }
 </style>
 </head>
@@ -355,6 +424,8 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
     <p class="muted small">Pekpinne is young and developed on COSMIC, so that is where it works best. The others have the overlay protocol it needs and should work; tell us how it goes. It does not run on GNOME, which lacks that protocol.</p>
   </section>
 </main>
+
+<div class="sunset"></div>
 
 <footer>
   <p>Free and open source under the GNU General Public License, version 3 or later.<br>
