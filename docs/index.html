@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pekpinne: point at anything on your screen</title>
+<meta name="description" content="Draw arrows, shapes and text on your screen while you share it. Works the same in every call app. Free and open source, for Linux on Wayland.">
+<link rel="icon" type="image/svg+xml" href="pekpinne.svg">
+<style>
+/* One file, no JavaScript. */
+@property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+
+:root {
+  --pink: #ff4fd8;
+  --purple: #a855f7;
+  --cyan: #22e5ff;
+  --yellow: #ffd60a;
+  --night: #08040f;
+  --panel: #130b22;
+  --line: #ffffff1f;
+  --text: #f4ecff;
+  --muted: #b9a8d4;
+  --candy: linear-gradient(100deg, var(--pink), var(--purple) 50%, var(--cyan));
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font: 18px/1.6 system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+a { color: var(--cyan); }
+main, footer { width: min(1040px, 100% - 40px); margin-inline: auto; }
+h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 16px; text-wrap: balance; }
+p { margin: 0 0 16px; }
+.muted { color: var(--muted); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  padding: 56px 20px 80px;
+  text-align: center;
+  background: radial-gradient(60% 50% at 50% 30%, #ff4fd833, #7c3aed1f 55%, transparent);
+}
+
+/* The floor: a flat grid, tipped backwards and scrolling towards you. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto -50% 0;
+  height: 340px;
+  z-index: -1;
+  background:
+    linear-gradient(var(--night), transparent 70%),
+    repeating-linear-gradient(90deg, #ff4fd866 0 2px, transparent 2px 60px),
+    repeating-linear-gradient(0deg, #22e5ff55 0 2px, transparent 2px 60px);
+  transform: perspective(380px) rotateX(62deg);
+  transform-origin: bottom;
+  animation: floor 2.4s linear infinite;
+}
+@keyframes floor { to { background-position: 0 0, 0 0, 0 60px; } }
+
+.hero img { width: 112px; height: 112px; }
+
+h1 {
+  margin: 8px 0 0;
+  font-size: clamp(56px, 13vw, 132px);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(100deg, var(--pink), #c084fc, var(--cyan), #c084fc, var(--pink)) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(5px 5px 0 #ff4fd855);
+  animation: shimmer 8s linear infinite;
+}
+@keyframes shimmer { to { background-position: 200% 0; } }
+
+.tagline { font-size: clamp(20px, 3vw, 28px); font-weight: 600; margin: 16px auto 8px; max-width: 22em; text-wrap: balance; }
+.sub { max-width: 34em; margin: 0 auto 28px; color: var(--muted); }
+
+.buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 48px; }
+.button {
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.button:hover { transform: translateY(-2px); border-color: var(--cyan); }
+.button.primary { border: 0; padding: 14px 28px; background: var(--candy); color: #12061f; box-shadow: 0 0 28px #ff4fd866; }
+.button.primary:hover { box-shadow: 0 0 44px #22e5ff99; }
+
+/* ---------- The demo: a fake shared screen that gets drawn on ---------- */
+.demo {
+  position: relative;
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 3px;
+  border-radius: 22px;
+  background: conic-gradient(from var(--spin), var(--pink), var(--yellow), var(--cyan), var(--purple), var(--pink));
+  box-shadow: 0 30px 90px #a855f755;
+  animation: spin 6s linear infinite;
+}
+@keyframes spin { to { --spin: 360deg; } }
+.demo svg { display: block; width: 100%; height: auto; border-radius: 19px; background: #0d0a1a; }
+
+.ink { fill: none; stroke-linecap: round; stroke-dasharray: 1; animation: ink 9s linear infinite backwards; }
+.pop { animation: pop 9s linear infinite backwards; }
+.type { animation: type 9s linear infinite backwards; }
+.second { animation-delay: 1.6s; }
+.third { animation-delay: 2.8s; }
+.fourth { animation-delay: 4.2s; }
+
+/* Drawn in the first second, stays, then fades like fading ink. */
+@keyframes ink {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  1% { stroke-dashoffset: 1; opacity: 1; }
+  11% { stroke-dashoffset: 0; }
+  70% { stroke-dashoffset: 0; opacity: 1; }
+  82%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes pop {
+  0%, 10% { opacity: 0; visibility: hidden; }
+  12%, 70% { opacity: 1; visibility: visible; }
+  82%, 100% { opacity: 0; }
+}
+@keyframes type {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  11% { clip-path: inset(0 0 0 0); }
+  70% { clip-path: inset(0 0 0 0); opacity: 1; }
+  82%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+/* ---------- Sections ---------- */
+section { padding: 88px 0 0; }
+
+.quote {
+  font-size: clamp(22px, 3.4vw, 34px);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.3;
+  margin: 0 0 20px;
+  padding-left: 20px;
+  border-left: 5px solid var(--pink);
+  text-wrap: balance;
+}
+.quote s { color: var(--muted); text-decoration-color: var(--pink); text-decoration-thickness: 3px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; margin-top: 28px; }
+/* The outline is the logo gradient, toned down. The first background layer
+   is a band of light, fixed to the window so that it is one band for all
+   cards, and it sweeps slowly across them. */
+.card {
+  padding: 20px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(105deg, transparent 44%, #ffffff1c 50%, transparent 56%) 100% 0 / 300% 100% fixed padding-box,
+    linear-gradient(155deg, #ffffff14, transparent 40%) padding-box,
+    linear-gradient(155deg, #33194f, #1a1036) padding-box,
+    linear-gradient(100deg, #ff4fd8b0, #a855f7b0 50%, #22e5ffb0) border-box;
+  box-shadow: 0 0 14px #ff4fd829, 0 0 30px #22e5ff14;
+  animation: sweep 10s linear infinite;
+}
+@keyframes sweep { to { background-position: 0 0, 0 0, 0 0, 0 0; } }
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  width: fit-content;
+  background: linear-gradient(100deg, #ff8be6, #d6b4ff 50%, #7df0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.card p { margin: 0; font-size: 16px; color: #f3ecff; }
+
+code {
+  font: 0.85em ui-monospace, "Cascadia Code", Menlo, monospace;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #ffffff12;
+}
+
+.systems { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 20px 0; list-style: none; }
+.systems li { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; }
+.systems li:first-child { border-color: var(--cyan); box-shadow: 0 0 18px #22e5ff44; }
+.small { font-size: 15px; }
+
+footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-size: 15px; }
+
+/* Sections slide in as they scroll into view, in browsers that can. The
+   cards stay put: moving them would break their window-fixed band of light. */
+@supports (animation-timeline: view()) {
+  section > :not(.cards) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  @keyframes rise { from { opacity: 0; transform: translateY(36px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="pekpinne.svg" alt="">
+  <h1>Pekpinne</h1>
+  <p class="tagline">Point at anything on your screen, in any call.</p>
+  <p class="sub">A small app that draws arrows, shapes and text on top of your desktop while you share it. <em>Pekpinne</em> is Swedish for a pointing stick.</p>
+  <div class="buttons">
+    <a class="button primary" href="https://github.com/hecs/pekpinne/releases/latest">Download for Linux</a>
+    <a class="button" href="https://github.com/hecs/pekpinne">Source on GitHub</a>
+  </div>
+
+  <div class="demo">
+    <svg viewBox="0 0 800 500" role="img" aria-label="A shared screen where an ellipse, an arrow and a note are drawn on top of an app, and then fade away.">
+      <defs>
+        <linearGradient id="candy" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff4fd8"/><stop offset="0.5" stop-color="#a855f7"/><stop offset="1" stop-color="#22e5ff"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Some app being shared -->
+      <rect x="40" y="40" width="720" height="420" rx="14" fill="#151226" stroke="#2a2540" stroke-width="2"/>
+      <path d="M40 54a14 14 0 0 1 14-14h156v420H54a14 14 0 0 1-14-14z" fill="#1c1733"/>
+      <g fill="#3a3358">
+        <rect x="64" y="72" width="96" height="14" rx="7"/>
+        <rect x="64" y="118" width="120" height="10" rx="5"/>
+        <rect x="64" y="146" width="84" height="10" rx="5"/>
+        <rect x="64" y="174" width="108" height="10" rx="5"/>
+        <rect x="64" y="202" width="72" height="10" rx="5"/>
+        <rect x="244" y="80" width="220" height="16" rx="8" fill="#5b5380"/>
+        <rect x="244" y="126" width="90" height="9" rx="4.5"/>
+        <rect x="244" y="206" width="130" height="9" rx="4.5"/>
+      </g>
+      <g fill="#0f0c1d" stroke="#3a3358" stroke-width="2">
+        <rect x="244" y="144" width="476" height="36" rx="8"/>
+        <rect x="244" y="224" width="476" height="36" rx="8"/>
+        <rect x="472" y="392" width="108" height="40" rx="10"/>
+      </g>
+      <rect x="598" y="392" width="122" height="40" rx="10" fill="#4c3d99"/>
+      <g fill="#cfc6ee" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle">
+        <text x="526" y="418">Cancel</text>
+        <text x="659" y="418">Save</text>
+      </g>
+
+      <!-- The Pekpinne toolbox -->
+      <rect x="716" y="56" width="58" height="150" rx="13" fill="#18181b" stroke="#ffffff33"/>
+      <rect x="735" y="65" width="20" height="4" rx="2" fill="#ffffff66"/>
+      <g fill="#ffffff2e">
+        <rect x="748" y="78" width="20" height="20" rx="5"/>
+        <rect x="722" y="104" width="20" height="20" rx="5"/>
+        <rect x="748" y="104" width="20" height="20" rx="5"/>
+        <rect x="722" y="130" width="20" height="20" rx="5"/>
+        <rect x="748" y="130" width="20" height="20" rx="5"/>
+      </g>
+      <rect x="722" y="78" width="20" height="20" rx="5" fill="#3b82f6"/>
+      <circle cx="732" cy="170" r="6" fill="#ff3b30"/><circle cx="758" cy="170" r="6" fill="#ffcc00"/>
+      <circle cx="732" cy="190" r="6" fill="#34c759"/><circle cx="758" cy="190" r="6" fill="#0a84ff"/>
+
+      <!-- What you draw -->
+      <ellipse class="ink" pathLength="1" cx="482" cy="242" rx="256" ry="36" stroke="#ffd60a" stroke-width="5"/>
+      <path class="ink second" pathLength="1" d="M452 322 574.4 377.1" stroke="#ff4fd8" stroke-width="7"/>
+      <path class="pop second" d="M602 389.5 568.2 390.8 580.6 363.4z" fill="#ff4fd8"/>
+      <text class="type third" x="446" y="318" text-anchor="end" fill="#ff4fd8" font-family="system-ui, sans-serif" font-size="24" font-weight="800">then this one</text>
+      <path class="ink fourth" pathLength="1" d="M246 88H462" stroke="#22e5ff" stroke-width="28" stroke-opacity="0.4"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <section>
+    <p class="quote">&ldquo;No, the button to the left. <s>A bit further down.</s> <s>The other one.</s>&rdquo;</p>
+    <h2>Stop describing. Point.</h2>
+    <p>Some call apps have drawing tools, some hide them three menus deep, and some have none. Pekpinne draws on the desktop itself, so it works the same in Signal, Google Meet, Slack, Microsoft Teams, Discord and anything else that can share a screen.</p>
+    <p class="muted">Press a key, draw an arrow, keep talking. Everyone sees exactly what you mean.</p>
+  </section>
+
+  <section>
+    <h2>Small, with everything that matters</h2>
+    <div class="cards">
+      <div class="card"><h3>Six tools</h3><p>Arrow, rectangle, ellipse, pen, highlighter and text. One key each.</p></div>
+      <div class="card"><h3>Keep working underneath</h3><p>Let the mouse through to your apps. The drawings stay where they are.</p></div>
+      <div class="card"><h3>Fading ink</h3><p>Marks disappear by themselves after a few seconds. Nothing to clean up.</p></div>
+      <div class="card"><h3>Everything stays editable</h3><p>Move it, reshape it, retype it. Undo and redo.</p></div>
+      <div class="card"><h3>All your monitors</h3><p>One toolbox that you drag to the screen you are sharing.</p></div>
+      <div class="card"><h3>One key from anywhere</h3><p>Bind <code>pekpinne toggle</code> to a shortcut and start drawing mid-sentence.</p></div>
+      <div class="card"><h3>Yours</h3><p>Your colours and sizes, saved. Follows light and dark theme.</p></div>
+      <div class="card"><h3>Nothing else</h3><p>One native binary. No account, no network access, no telemetry.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where it runs</h2>
+    <p>Linux on Wayland. Written in Rust and drawn on the GPU.</p>
+    <ul class="systems">
+      <li>COSMIC</li><li>KDE Plasma 6</li><li>Sway</li><li>Hyprland</li><li>niri</li>
+    </ul>
+    <p class="muted small">Pekpinne is young and developed on COSMIC, so that is where it works best. The others have the overlay protocol it needs and should work; tell us how it goes. It does not run on GNOME, which lacks that protocol.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Free and open source under the GNU General Public License, version 3 or later.<br>
+  <a href="https://github.com/hecs/pekpinne">GitHub</a> &middot; <a href="https://github.com/hecs/pekpinne/issues">Report a bug</a></p>
+</footer>
+
+</body>
+</html>

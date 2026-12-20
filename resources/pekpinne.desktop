@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Pekpinne
+GenericName=Screen Annotation
+Comment=Draw on your screen while you are sharing it
+Exec=pekpinne
+Icon=pekpinne
+Terminal=false
+Categories=Utility;
+Keywords=annotate;draw;overlay;presentation;screen;arrow;
+StartupNotify=false

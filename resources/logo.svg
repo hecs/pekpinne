@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <defs>
+    <linearGradient id="candy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4fd8"/>
+      <stop offset="0.5" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#22e5ff"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a0f4a"/>
+      <stop offset="1" stop-color="#0a0a1e"/>
+    </linearGradient>
+    <linearGradient id="hand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffd1f4"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#ff4fd8" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#7c3aed" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff4fd8"/>
+      <stop offset="0.55" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#22e5ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" rx="56" fill="#08040f"/>
+  <rect x="5" y="5" width="1190" height="390" rx="52" fill="none" stroke="url(#candy)" stroke-width="4" opacity="0.7"/>
+  <g transform="translate(36 36) scale(0.640625)">
+
+  <!-- Black glam backdrop -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#08040f"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#glow)"/>
+  <rect x="22" y="22" width="468" height="468" rx="106" fill="none" stroke="url(#candy)" stroke-width="6" opacity="0.9"/>
+
+  <!-- Rainbow slash behind the screen -->
+  <g transform="rotate(-24 256 256)" stroke-linecap="round" fill="none" opacity="0.9">
+    <path d="M40 300H472" stroke="#ff4fd8" stroke-width="10"/>
+    <path d="M40 316H472" stroke="#ffd60a" stroke-width="10"/>
+    <path d="M40 332H472" stroke="#22e5ff" stroke-width="10"/>
+  </g>
+
+  <!-- Screen -->
+  <path d="M216 372h80l10 44h-100z" fill="url(#candy)"/>
+  <rect x="164" y="410" width="184" height="20" rx="10" fill="url(#candy)"/>
+  <rect x="84" y="112" width="344" height="264" rx="34" fill="url(#screen)" stroke="url(#candy)" stroke-width="16"/>
+  <path d="M112 150 Q112 136 126 136 H250 L112 250Z" fill="#ffffff" opacity="0.07"/>
+
+  <!-- Pointing hand -->
+  <g transform="translate(262 262) rotate(-38)" stroke="#12061f" stroke-width="9" stroke-linejoin="round">
+    <ellipse cx="-50" cy="34" rx="20" ry="34" transform="rotate(-28 -50 34)" fill="url(#hand)"/>
+    <rect x="-44" y="-8" width="92" height="84" rx="26" fill="url(#hand)"/>
+    <rect x="-44" y="-112" width="34" height="140" rx="17" fill="url(#hand)"/>
+    <rect x="-12" y="-30" width="22" height="50" rx="11" fill="url(#hand)"/>
+    <rect x="8" y="-26" width="22" height="48" rx="11" fill="url(#hand)"/>
+    <rect x="28" y="-18" width="20" height="42" rx="10" fill="url(#hand)"/>
+  </g>
+
+</g>
+  <g font-family="Poppins, Montserrat, 'Nunito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-style="italic">
+    <text x="404" y="232" font-size="150" font-weight="900" textLength="640" lengthAdjust="spacingAndGlyphs" fill="#ff4fd8" opacity="0.35" transform="translate(6 6)">Pekpinne</text>
+    <text x="404" y="232" font-size="150" font-weight="900" textLength="640" lengthAdjust="spacingAndGlyphs" fill="url(#word)">Pekpinne</text>
+    <text x="410" y="298" font-size="34" font-weight="600" textLength="620" lengthAdjust="spacing" fill="#f5d0fe">POINT AT ANYTHING ON SCREEN</text>
+  </g>
+</svg>

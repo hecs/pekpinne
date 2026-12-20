@@ -1,0 +1,3 @@
+[env]
+# Load libfontconfig at runtime, so building does not need fontconfig-devel.
+RUST_FONTCONFIG_DLOPEN = "1"

@@ -1,0 +1,20 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+*.pdb
+
+# Release artifacts
+/dist/
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+.DS_Store
+
+# Local environment and agent settings
+.env
+.env.*
+.claude/settings.local.json
