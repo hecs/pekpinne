@@ -65,7 +65,7 @@ p { margin: 0 0 16px; }
 }
 @keyframes floor { to { background-position: 0 0, 0 0, 0 60px; } }
 
-.hero img { width: 112px; height: 112px; }
+.hero > img { width: 112px; height: 112px; }
 
 h1 {
   margin: 8px 0 0;
@@ -100,10 +100,10 @@ h1 {
 .button.primary { border: 0; padding: 14px 28px; background: var(--candy); color: #12061f; box-shadow: 0 0 28px #ff4fd866; }
 .button.primary:hover { box-shadow: 0 0 44px #22e5ff99; }
 
-/* ---------- The demo: a fake shared screen that gets drawn on ---------- */
+/* ---------- The demo: a real screenshot in a glowing frame ---------- */
 .demo {
   position: relative;
-  width: min(880px, 100%);
+  width: min(820px, 100%);
   margin: 0 auto;
   padding: 3px;
   border-radius: 22px;
@@ -112,34 +112,7 @@ h1 {
   animation: spin 6s linear infinite;
 }
 @keyframes spin { to { --spin: 360deg; } }
-.demo svg { display: block; width: 100%; height: auto; border-radius: 19px; background: #0d0a1a; }
-
-.ink { fill: none; stroke-linecap: round; stroke-dasharray: 1; animation: ink 9s linear infinite backwards; }
-.pop { animation: pop 9s linear infinite backwards; }
-.type { animation: type 9s linear infinite backwards; }
-.second { animation-delay: 1.6s; }
-.third { animation-delay: 2.8s; }
-.fourth { animation-delay: 4.2s; }
-
-/* Drawn in the first second, stays, then fades like fading ink. */
-@keyframes ink {
-  0% { stroke-dashoffset: 1; opacity: 0; }
-  1% { stroke-dashoffset: 1; opacity: 1; }
-  11% { stroke-dashoffset: 0; }
-  70% { stroke-dashoffset: 0; opacity: 1; }
-  82%, 100% { stroke-dashoffset: 0; opacity: 0; }
-}
-@keyframes pop {
-  0%, 10% { opacity: 0; visibility: hidden; }
-  12%, 70% { opacity: 1; visibility: visible; }
-  82%, 100% { opacity: 0; }
-}
-@keyframes type {
-  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
-  11% { clip-path: inset(0 0 0 0); }
-  70% { clip-path: inset(0 0 0 0); opacity: 1; }
-  82%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
-}
+.demo img { display: block; width: 100%; height: auto; border-radius: 19px; background: #0d0a1a; }
 
 /* ---------- Sections ---------- */
 section { padding: 88px 0 0; }
@@ -199,11 +172,98 @@ code {
 
 footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-size: 15px; }
 
-/* Sections slide in as they scroll into view, in browsers that can. The
-   cards stay put: moving them would break their window-fixed band of light. */
+/* ---------- The tour: three real screenshots ---------- */
+.step { display: grid; gap: 20px; align-items: center; margin-top: 56px; }
+.step .n { margin: 0 0 6px; font-size: 14px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink); }
+.step h3 { margin: 0 0 10px; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; }
+.step p { color: var(--muted); }
+.step img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  margin-inline: auto;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 70px #a855f766, 0 0 44px #22e5ff2e;
+}
+.dots, .mark, .progress { display: none; }
+@media (min-width: 760px) { .step { grid-template-columns: 5fr 7fr; gap: 48px; } }
+
+/* ---------- Scroll effects, in browsers that can ---------- */
 @supports (animation-timeline: view()) {
-  section > :not(.cards) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
-  @keyframes rise { from { opacity: 0; transform: translateY(36px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+
+    /* How far down the page you are. */
+    .progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 4px;
+      z-index: 9;
+      background: var(--candy);
+      box-shadow: 0 0 14px #ff4fd8;
+      transform-origin: 0 0;
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes grow { from { transform: scaleX(0); } }
+
+    /* The screenshot lies tipped back and stands up as it scrolls in. */
+    .demo {
+      animation: spin 6s linear infinite, stand linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, entry 10% cover 42%;
+    }
+    @keyframes stand { from { transform: perspective(1100px) rotateX(34deg) scale(0.82); opacity: 0.5; } }
+
+    /* Sections slide in. The cards only fade: moving them would break
+       their window-fixed band of light. */
+    section > :not(.cards, .steps) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    @keyframes rise { from { opacity: 0; transform: translateY(36px); } }
+    .card {
+      animation: sweep 10s linear infinite, fade linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, entry 0% entry 70%;
+    }
+    @keyframes fade { from { opacity: 0; } }
+  }
+
+  /* The tour stays on screen while you scroll, and scrolling swaps the
+     screenshot. On a small window it is three plain steps instead. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 760px) and (min-height: 560px) {
+    .steps { position: relative; height: 400vh; view-timeline: --tour block; }
+    .stage { position: sticky; top: 0; height: 100vh; }
+    .step, .step img, .dots a::after {
+      animation: linear both;
+      animation-timeline: --tour;
+      animation-range: contain 0% contain 100%;
+    }
+    .step { position: absolute; inset: 0; margin: 0; }
+    .step:nth-child(1), .dots a:nth-child(1)::after { animation-name: show1; }
+    .step:nth-child(2), .dots a:nth-child(2)::after { animation-name: show2; }
+    .step:nth-child(3), .dots a:nth-child(3)::after { animation-name: show3; }
+    .step:nth-child(1) img { animation-name: turn1; }
+    .step:nth-child(2) img { animation-name: turn2; }
+    .step:nth-child(3) img { animation-name: turn3; }
+
+    @keyframes show1 { 0%, 28% { opacity: 1; visibility: visible; } 33%, 100% { opacity: 0; visibility: hidden; } }
+    @keyframes show2 { 0%, 31% { opacity: 0; visibility: hidden; } 36%, 61% { opacity: 1; visibility: visible; } 66%, 100% { opacity: 0; visibility: hidden; } }
+    @keyframes show3 { 0%, 64% { opacity: 0; visibility: hidden; } 69%, 100% { opacity: 1; visibility: visible; } }
+    @keyframes turn1 { 0%, 24% { transform: none; } 33%, 100% { transform: perspective(900px) translateY(-60px) rotateY(26deg) scale(0.9); } }
+    @keyframes turn2 { 0%, 31% { transform: perspective(900px) translateY(60px) rotateY(-26deg) scale(0.9); } 40%, 57% { transform: none; } 66%, 100% { transform: perspective(900px) translateY(-60px) rotateY(26deg) scale(0.9); } }
+    @keyframes turn3 { 0%, 64% { transform: perspective(900px) translateY(60px) rotateY(-26deg) scale(0.9); } 73%, 100% { transform: none; } }
+
+    /* Links to the middle of each step. */
+    .mark { display: block; position: absolute; }
+    .mark:nth-of-type(1) { top: 50vh; }
+    .mark:nth-of-type(2) { top: 150vh; }
+    .mark:nth-of-type(3) { top: 250vh; }
+    .dots { display: flex; gap: 10px; position: absolute; inset: auto 0 36px; justify-content: center; }
+    .dots a { position: relative; width: 44px; height: 8px; border-radius: 4px; background: #ffffff2e; }
+    .dots a::after { content: ""; position: absolute; inset: 0; border-radius: 4px; background: var(--candy); box-shadow: 0 0 12px #ff4fd8; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -212,6 +272,7 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
 </style>
 </head>
 <body>
+<div class="progress"></div>
 
 <header class="hero">
   <img src="pekpinne.svg" alt="">
@@ -223,60 +284,9 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
     <a class="button" href="https://github.com/hecs/pekpinne">Source on GitHub</a>
   </div>
 
-  <div class="demo">
-    <svg viewBox="0 0 800 500" role="img" aria-label="A shared screen where an ellipse, an arrow and a note are drawn on top of an app, and then fade away.">
-      <defs>
-        <linearGradient id="candy" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ff4fd8"/><stop offset="0.5" stop-color="#a855f7"/><stop offset="1" stop-color="#22e5ff"/>
-        </linearGradient>
-      </defs>
-
-      <!-- Some app being shared -->
-      <rect x="40" y="40" width="720" height="420" rx="14" fill="#151226" stroke="#2a2540" stroke-width="2"/>
-      <path d="M40 54a14 14 0 0 1 14-14h156v420H54a14 14 0 0 1-14-14z" fill="#1c1733"/>
-      <g fill="#3a3358">
-        <rect x="64" y="72" width="96" height="14" rx="7"/>
-        <rect x="64" y="118" width="120" height="10" rx="5"/>
-        <rect x="64" y="146" width="84" height="10" rx="5"/>
-        <rect x="64" y="174" width="108" height="10" rx="5"/>
-        <rect x="64" y="202" width="72" height="10" rx="5"/>
-        <rect x="244" y="80" width="220" height="16" rx="8" fill="#5b5380"/>
-        <rect x="244" y="126" width="90" height="9" rx="4.5"/>
-        <rect x="244" y="206" width="130" height="9" rx="4.5"/>
-      </g>
-      <g fill="#0f0c1d" stroke="#3a3358" stroke-width="2">
-        <rect x="244" y="144" width="476" height="36" rx="8"/>
-        <rect x="244" y="224" width="476" height="36" rx="8"/>
-        <rect x="472" y="392" width="108" height="40" rx="10"/>
-      </g>
-      <rect x="598" y="392" width="122" height="40" rx="10" fill="#4c3d99"/>
-      <g fill="#cfc6ee" font-family="system-ui, sans-serif" font-size="16" font-weight="600" text-anchor="middle">
-        <text x="526" y="418">Cancel</text>
-        <text x="659" y="418">Save</text>
-      </g>
-
-      <!-- The Pekpinne toolbox -->
-      <rect x="716" y="56" width="58" height="150" rx="13" fill="#18181b" stroke="#ffffff33"/>
-      <rect x="735" y="65" width="20" height="4" rx="2" fill="#ffffff66"/>
-      <g fill="#ffffff2e">
-        <rect x="748" y="78" width="20" height="20" rx="5"/>
-        <rect x="722" y="104" width="20" height="20" rx="5"/>
-        <rect x="748" y="104" width="20" height="20" rx="5"/>
-        <rect x="722" y="130" width="20" height="20" rx="5"/>
-        <rect x="748" y="130" width="20" height="20" rx="5"/>
-      </g>
-      <rect x="722" y="78" width="20" height="20" rx="5" fill="#3b82f6"/>
-      <circle cx="732" cy="170" r="6" fill="#ff3b30"/><circle cx="758" cy="170" r="6" fill="#ffcc00"/>
-      <circle cx="732" cy="190" r="6" fill="#34c759"/><circle cx="758" cy="190" r="6" fill="#0a84ff"/>
-
-      <!-- What you draw -->
-      <ellipse class="ink" pathLength="1" cx="482" cy="242" rx="256" ry="36" stroke="#ffd60a" stroke-width="5"/>
-      <path class="ink second" pathLength="1" d="M452 322 574.4 377.1" stroke="#ff4fd8" stroke-width="7"/>
-      <path class="pop second" d="M602 389.5 568.2 390.8 580.6 363.4z" fill="#ff4fd8"/>
-      <text class="type third" x="446" y="318" text-anchor="end" fill="#ff4fd8" font-family="system-ui, sans-serif" font-size="24" font-weight="800">then this one</text>
-      <path class="ink fourth" pathLength="1" d="M246 88H462" stroke="#22e5ff" stroke-width="28" stroke-opacity="0.4"/>
-    </svg>
-  </div>
+  <figure class="demo">
+    <img src="shot-draw.png" width="1520" height="1370" alt="Pekpinne's toolbox floating over a code editor, with a rectangle, an ellipse and two arrows drawn on top of the file list.">
+  </figure>
 </header>
 
 <main>
@@ -285,6 +295,41 @@ footer { padding: 72px 0 40px; text-align: center; color: var(--muted); font-siz
     <h2>Stop describing. Point.</h2>
     <p>Some call apps have drawing tools, some hide them three menus deep, and some have none. Pekpinne draws on the desktop itself, so it works the same in Signal, Google Meet, Slack, Microsoft Teams, Discord and anything else that can share a screen.</p>
     <p class="muted">Press a key, draw an arrow, keep talking. Everyone sees exactly what you mean.</p>
+  </section>
+
+  <section>
+    <h2>Have a look around</h2>
+    <p class="muted">Real screenshots. This is the whole app.</p>
+    <div class="steps">
+      <span class="mark" id="toolbox"></span><span class="mark" id="settings"></span><span class="mark" id="shortcuts"></span>
+      <div class="stage">
+        <article class="step">
+          <div>
+            <p class="n">The toolbox</p>
+            <h3>Small enough to stay out of the way</h3>
+            <p>Six tools, six colours, undo and clear. Drag it by the grip to the screen you are sharing.</p>
+          </div>
+          <img src="shot-toolbox.png" width="196" height="864" alt="The toolbox: two columns of icons for the tools, colours and actions.">
+        </article>
+        <article class="step">
+          <div>
+            <p class="n">Settings</p>
+            <h3>Your colours, your sizes</h3>
+            <p>Line width, text size, how long fading ink stays, and six colours of your choice. Saved for next time.</p>
+          </div>
+          <img src="shot-settings.png" width="630" height="436" alt="The settings panel next to the toolbox, with line width, text size, fading time and a colour grid.">
+        </article>
+        <article class="step">
+          <div>
+            <p class="n">Shortcuts</p>
+            <h3>One key for each tool</h3>
+            <p>Press <code>?</code> and they are all on one card. Nothing to memorise before your first call.</p>
+          </div>
+          <img src="shot-help.png" width="470" height="524" alt="The help panel next to the toolbox, listing the keyboard shortcuts.">
+        </article>
+        <nav class="dots" aria-label="Tour steps"><a href="#toolbox" aria-label="The toolbox"></a><a href="#settings" aria-label="Settings"></a><a href="#shortcuts" aria-label="Shortcuts"></a></nav>
+      </div>
+    </div>
   </section>
 
   <section>

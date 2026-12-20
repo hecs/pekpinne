@@ -2,8 +2,8 @@
 
 Instructions for AI agents working in this repository. This file has the
 rules and the technical notes. [REQUIREMENTS.markdown](REQUIREMENTS.markdown)
-has the status: what is done, planned and undecided. Update it whenever
-something is finished or decided.
+has the status: what is unconfirmed, planned and undecided. Update it
+whenever something is finished or decided; it does not list what is built.
 
 ## What this is
 
@@ -51,7 +51,8 @@ Nothing visual can be verified by an agent. After a UI change:
    output other than the `radv` warning means it started cleanly. It briefly
    covers the screen, so keep it short and do not take screenshots.
 3. Ask the maintainer to run `cargo run` and say exactly what to look at.
-   Mark the item *(unconfirmed)* in REQUIREMENTS.markdown until they answer.
+   List the item under Unconfirmed in REQUIREMENTS.markdown until they
+   answer.
 
 `pekpinne toggle|draw|pass|clear|quit` can be tested for real against a
 running instance. SVG artwork can be checked by rendering it with `magick`
@@ -79,7 +80,10 @@ checked with `google-chrome --headless=new --screenshot=<png> <file url>`.
 - `src/overlay/paint.rs`: canvas painting.
 - `resources/`: desktop entry, app icon, logos.
 - `docs/`: the home page for GitHub Pages, which serves only this folder.
-  `index.html` is one file with inline CSS. `pekpinne.svg` is a copy of the
+  `index.html` is one file with inline CSS. `shot-*.png` are crops of real
+  screenshots; retake them when the toolbox or a panel changes (the
+  maintainer poses the app, `cosmic-screenshot --interactive=false` captures
+  it). `pekpinne.svg` is a copy of the
   app icon; a test fails if the two differ. `.nojekyll` makes Pages serve
   the folder as is.
 
@@ -137,5 +141,4 @@ testable logic there.
 
 Bump `version` in `Cargo.toml`, commit, tag `vX.Y.Z`, push the tag.
 `.github/workflows/release.yml` builds x86_64 and aarch64 tarballs and creates
-the GitHub release with generated notes. No release exists yet, and neither
-workflow has ever run.
+the GitHub release with generated notes.
